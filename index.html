@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>진승호의 포트폴리오</title>
+    <meta name="description" content="진승호의 웹 개발 포트폴리오" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/main.js" defer></script>
+    <link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+/>
+  </head>
+
+  <body>
+    <!-- ═══════════ 헤더: 로고 + 네비게이션 ═══════════ -->
+    <header class="header">
+      <a href="#hero" class="logo">jin.dev</a>
+
+      <nav class="nav" aria-label="주요 메뉴">
+        <ul class="nav-menu">
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="#skills" class="nav-link">Skills</a></li>
+          <li><a href="#projects" class="nav-link">Projects</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="theme-toggle" aria-label="다크 모드 전환">
+          🌙
+        </button>
+        <button id="hamburger" class="hamburger" aria-label="메뉴 열기">
+          ☰
+        </button>
+      </div>
+    </header>
+
+    <!-- ═══════════ 메인 콘텐츠 ═══════════ -->
+    <main>
+      <!-- Hero: 첫 화면 인사말 -->
+      <section id="hero" class="hero">
+        <h1 class="hero-title">Hello, I'm <span class="accent">진승호</span>.</h1>
+        <p class="hero-subtitle">
+          사용자의 문제를 코드로 푸는 개발자를 꿈꾸는<br />
+          <span id="typing"></span>
+        </p>
+        <div class="hero-buttons">
+          <a href="#projects" class="btn btn-primary">View Projects</a>
+          <a href="#contact" class="btn btn-outline">Contact Me</a>
+        </div>
+      </section>
+
+      <!-- About: 자기소개 -->
+      <section id="about" class="about">
+        <h2 class="section-title">About Me</h2>
+        <div class="about-content">
+          <img
+            src="images/profile.jpg"
+            alt="진승호의 웃고 있는 프로필 사진"
+            class=".about-photo {
+  width: 100%;          /* 부모 영역 전체 폭 사용 */
+  max-width: 480px;     /* 단, 너무 커지지 않게 상한선 */
+  aspect-ratio: 16 / 9; /* 가로:세로 비율을 16:9로 강제 → 와이드하게 */
+  object-fit: cover;    /* 비율이 어긋난 부분은 잘라내서 채움 */
+  border-radius: 12px;  /* 모서리를 살짝 둥글게 (선택) */
+  display: block;
+}
+
+          />
+          <div class="about-text">
+            <p>
+              안녕하세요, 도서 '성향기반중학진로로드맵'의 저자 진로진학입시 컨설턴트 진승호입니다.
+              현재는 코디세이 올인원 본과정에서 HTML/CSS/JavaScript의 기초를
+              다지며 웹개발을 배우고 있습니다.
+            </p>
+            <p>
+              작은 기능이라도 "왜 동작하는지"를 이해하는 것을 좋아하고,
+              기록하고 정리하는 습관을 가지고 있습니다.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Skills: 기술 스택 -->
+      <section id="skills" class="skills">
+        <h2 class="section-title">Skills</h2>
+        <ul class="skills-list">
+          <li class="skill-item">HTML</li>
+          <li class="skill-item">CSS</li>
+          <li class="skill-item">JavaScript</li>
+          <li class="skill-item">Git</li>
+        </ul>
+      </section>
+
+      <!-- Projects: GitHub API 결과가 3단계에서 여기 들어온다 -->
+      <section id="projects" class="projects">
+        <h2 class="section-title">Projects</h2>
+        <!-- 로딩/성공/에러/빈 상태가 이 안에서 갈아끼워진다 -->
+        <div id="project-list" class="projects-grid">
+          <!-- 지금은 비어 있음 (정상) -->
+        </div>
+      </section>
+
+      <!-- Contact: 문의 폼 -->
+      <section id="contact" class="contact">
+        <h2 class="section-title">Contact</h2>
+        <p id="form-success" class="form-success" aria-live="polite"></p>
+        <form id="contact-form" class="contact-form" novalidate>
+          <div class="form-group">
+            <label for="name">이름</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              placeholder="홍길동"
+              required
+            />
+            <p id="error-name" class="error-message" aria-live="polite"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="email">이메일</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="example@email.com"
+              required
+            />
+            <p id="error-email" class="error-message" aria-live="polite"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="message">메시지</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              placeholder="하고 싶은 말을 남겨주세요."
+              required
+            ></textarea>
+            <p id="error-message" class="error-message" aria-live="polite"></p>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- ═══════════ 푸터 ═══════════ -->
+    <footer class="footer">
+      <p>© 2026 진승호. All rights reserved.</p>
+      <ul class="social-links">
+        <li>
+          <a href="https://github.com/jjj4676-ctrl" target="_blank" rel="noopener"
+            >GitHub</a
+          >
+        </li>
+        <li>
+          <a href="https://www.linkedin.com/in/jjj4676-ctrl" target="_blank" rel="noopener"
+            >LinkedIn</a
+          >
+        </li>
+      </ul>
+    </footer>
+
+    <!-- 스크롤 탑 버튼 (3단계에서 scrollY 300px 이상일 때만 보여줄 것) -->
+    <button id="scroll-top" class="scroll-top" aria-label="맨 위로 이동">↑</button>
+  </body>
+</html>
+<section id="about" class="about reveal">
+<section id="skills" class="skills reveal">
+<section id="projects" class="projects reveal">
+<section id="contact" class="contact reveal">
