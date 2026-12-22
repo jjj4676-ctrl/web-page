@@ -1,9 +1,16 @@
 // ══════════════════════════════════════════════════════════
-// 3단계 완성본 — main.js 전체
-// 기존 테스트 코드를 지우고, 이 파일 내용으로 통째로 교체하세요.
-// 위 → 아래 = 햄버거 → 네비 스크롤 → 스크롤 이벤트 → 다크모드 → 등장 애니메이션 → 타이핑
-// (폼 유효성은 4단계, GitHub API는 5단계에서 이 파일에 추가됩니다)
+// 3단계~5단계 최종본 — main.js
+// ⚠️ 아래 GITHUB_USERNAME 한 곳만 본인 GitHub 아이디로 교체 후 저장!
 // ══════════════════════════════════════════════════════════
+
+// ── 공용 상태 저장소 (State 객체): 앱의 모든 상태를 한 곳에 모은다 ──
+// 공용 객체이므로 모든 블록이 참조하기 전에 — 파일 맨 위에 선언한다.
+// "상태가 바뀌면 → 세터가 렌더 함수를 부른다"의 단일 통로.
+const appState = {
+  projects: "loading",   // "loading" | "success" | "error" | "empty"
+  projectsData: [],      // 성공 시 렌더링에 쓸 저장소 목록
+  theme: "light",        // "light" | "dark"
+};
 
 // ════════ 1. 햄버거 메뉴 ════════
 const hamburger = document.querySelector("#hamburger");
@@ -187,22 +194,17 @@ const { name: nameInput, email: emailInput, message: messageInput } = form.eleme
   });
 });
 
-// ════════ 8. GitHub API 연동 (5단계) + 중앙화된 상태 관리 ════════
-const GITHUB_USERNAME = "본인아이디";          // ⬅ 본인 아이디로 교체!
-
-// ── 공용 상태 저장소 (State 객체): 앱의 모든 상태를 한 곳에 모은다 ──
-// "상태가 바뀌면 → 렌더 함수가 다시 그린다"의 단일 통로가 되는 객체.
-const appState = {
-  projects: "loading",   // "loading" | "success" | "error" | "empty"
-  projectsData: [],      // 성공 시 렌더링에 쓸 저장소 목록
-  theme: "light",        // "light" | "dark"
-};
+// ════════ 8. GitHub API 연동 (5단계) ════════
+// ⚠️⚠️⚠️ 반드시 본인 GitHub 아이디로 교체! (예: "octocat")
+// 교체 전이면 API가 404를 반환 → 에러 상태 UI가 뜨는 것이 "정상 동작"이다.
+const GITHUB_USERNAME = "본인아이디";
 
 // ── 상태 변경 + 렌더 트리거 (세터): 화면을 바꾸려면 반드시 이 함수를 거친다 ──
-const setProjectsState = (state, data = []) => {
-  appState.projects = state;    // 1) 상태 변경
+const setProjectsState = (state, data = [], message = "") => {
+  appState.projects = state;      // 1) 상태 변경
   appState.projectsData = data;
-  renderProjects();             // 2) 상태에 맞춰 재렌더링 (상태 → 렌더링의 단일 연결)
+  appState.errorMessage = message;
+  renderProjects();               // 2) 상태에 맞춰 재렌더링 (상태 → 렌더링의 단일 연결)
 };
 
 // ── 렌더 함수: appState.projects를 읽어 화면을 그린다 (인수로 상태를 받지 않는다) ──
@@ -225,6 +227,7 @@ const renderProjects = () => {
     projectList.innerHTML = `
       <div class="project-status">
         <p>프로젝트를 불러올 수 없습니다.</p>
+        <p class="error-detail">${appState.errorMessage ?? ""}</p>
         <button id="retry-btn" class="btn btn-outline">다시 시도</button>
       </div>`;
     // 재시도 버튼이 새로 생겼으니 이벤트도 다시 연결
@@ -260,11 +263,21 @@ const loadProjects = async () => {
 
   try {
     const response = await fetch(
-      `https://api.github.com/users/${GITHUB_USERNAME}/repos`
+      `https://api.github.com/users/jjj4676-ctrl/repos`
     );
 
     // fetch는 403/404에서 에러를 던지지 않으므로 직접 검사!
     if (!response.ok) {
+      if (response.status === 404) {
+        throw new Error(
+          "사용자를 찾을 수 없습니다(404). main.js의 GITHUB_USERNAME이 본인 아이디인지 확인하세요."
+        );
+      }
+      if (response.status === 403) {
+        throw new Error(
+          "API 사용량 초과(403). GitHub API는 시간당 60회 제한이라 1시간 뒤 다시 시도하세요."
+        );
+      }
       throw new Error(`API 응답 오류: ${response.status}`);
     }
 
@@ -278,7 +291,7 @@ const loadProjects = async () => {
     }
   } catch (error) {
     console.error("프로젝트 로딩 실패:", error);
-    setProjectsState("error");
+    setProjectsState("error", [], error.message);
   }
 };
 

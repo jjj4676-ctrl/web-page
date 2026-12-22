@@ -21,8 +21,6 @@ img {
 }
 
 /* ════════ 2. CSS 변수 ════════ */
-/* 토큰 체계: 색(역할 기반 명명)·폰트·간격(8px 배율 체계)을 중앙 관리.
-   값 직접 입력 없이 var()만 사용 → 다크모드는 [data-theme="dark"]에서 변수만 교체. */
 :root {
   /* 색상 (라이트 모드) */
   --bg: #f8f9fa;
@@ -339,9 +337,15 @@ section {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing);
+  gap: var(--spacing-sm);
   color: var(--text-soft);
   padding: var(--spacing-lg) 0;
+}
+
+.error-detail {
+  font-size: 0.85rem;
+  text-align: center;
+  color: #e63946;
 }
 
 .spinner {
