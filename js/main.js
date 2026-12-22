@@ -43,26 +43,25 @@ scrollTopBtn.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });      // 맨 위로 부드럽게
 });
 
-// ════════ 4. 다크 모드 토글 + 로컬스토리지 저장 ════════
+// ════════ 4. 다크 모드 토글 + 로컬스토리지 저장 (중앙화된 상태 연동) ════════
 const themeToggle = document.querySelector("#theme-toggle");
 
-// 테마 적용 + 저장을 한 곳에 모은다
-const applyTheme = (theme) => {
-  document.documentElement.setAttribute("data-theme", theme);  // 화면 갱신
-  localStorage.setItem("theme", theme);                        // 상태 저장
+// 테마 상태 변경 + 렌더 트리거: 화면을 바꾸려면 반드시 이 함수를 거친다
+const setTheme = (theme) => {
+  appState.theme = theme;                                        // 1) 상태 변경
+  document.documentElement.setAttribute("data-theme", theme);    // 2) 화면 갱신
+  localStorage.setItem("theme", theme);                          // 3) 영구 저장
 };
 
 const toggleTheme = () => {
-  const current = localStorage.getItem("theme") ?? "light";    // ?? = 없으면 오른쪽 값
-  const next = current === "light" ? "dark" : "light";
-  applyTheme(next);
+  const next = appState.theme === "light" ? "dark" : "light";
+  setTheme(next);
 };
 
 themeToggle.addEventListener("click", toggleTheme);
 
-// 페이지가 열릴 때: 저장된 테마 복원 (새로고침 후에도 유지되는 이유)
-const savedTheme = localStorage.getItem("theme") ?? "light";
-applyTheme(savedTheme);
+// 페이지가 열릴 때: 저장소에서 읽어 상태에 반영 (새로고침 후에도 유지되는 이유)
+setTheme(localStorage.getItem("theme") ?? "light");
 
 // ════════ 5. 스크롤 등장 애니메이션 (Intersection Observer) ════════
 const observer = new IntersectionObserver(
@@ -188,13 +187,31 @@ const { name: nameInput, email: emailInput, message: messageInput } = form.eleme
   });
 });
 
-// ════════ 8. GitHub API 연동 (5단계) ════════
+// ════════ 8. GitHub API 연동 (5단계) + 중앙화된 상태 관리 ════════
 const GITHUB_USERNAME = "본인아이디";          // ⬅ 본인 아이디로 교체!
+
+// ── 공용 상태 저장소 (State 객체): 앱의 모든 상태를 한 곳에 모은다 ──
+// "상태가 바뀌면 → 렌더 함수가 다시 그린다"의 단일 통로가 되는 객체.
+const appState = {
+  projects: "loading",   // "loading" | "success" | "error" | "empty"
+  projectsData: [],      // 성공 시 렌더링에 쓸 저장소 목록
+  theme: "light",        // "light" | "dark"
+};
+
+// ── 상태 변경 + 렌더 트리거 (세터): 화면을 바꾸려면 반드시 이 함수를 거친다 ──
+const setProjectsState = (state, data = []) => {
+  appState.projects = state;    // 1) 상태 변경
+  appState.projectsData = data;
+  renderProjects();             // 2) 상태에 맞춰 재렌더링 (상태 → 렌더링의 단일 연결)
+};
+
+// ── 렌더 함수: appState.projects를 읽어 화면을 그린다 (인수로 상태를 받지 않는다) ──
 const projectList = document.querySelector("#project-list");
 
-// ── 상태에 따라 화면을 그리는 렌더 함수 ──
-// state: "loading" | "error" | "empty" | "success"
-const renderProjects = (state, repos = []) => {
+const renderProjects = () => {
+  const state = appState.projects;
+  const repos = appState.projectsData;
+
   if (state === "loading") {
     projectList.innerHTML = `
       <div class="project-status" role="status">
@@ -239,11 +256,11 @@ const renderProjects = (state, repos = []) => {
 
 // ── 데이터를 가져오는 비동기 함수 ──
 const loadProjects = async () => {
-  renderProjects("loading");                    // 먼저 로딩 상태로 화면 갱신
+  setProjectsState("loading");                  // 상태 변경 + 재렌더링이 한 번에
 
   try {
     const response = await fetch(
-      `https://api.github.com/users/jjj4676-ctrl/repos`
+      `https://api.github.com/users/${GITHUB_USERNAME}/repos`
     );
 
     // fetch는 403/404에서 에러를 던지지 않으므로 직접 검사!
@@ -255,13 +272,13 @@ const loadProjects = async () => {
     const filtered = repos.filter((repo) => !repo.fork);   // fork 제외 (filter)
 
     if (filtered.length === 0) {
-      renderProjects("empty");
+      setProjectsState("empty");
     } else {
-      renderProjects("success", filtered);
+      setProjectsState("success", filtered);
     }
   } catch (error) {
     console.error("프로젝트 로딩 실패:", error);
-    renderProjects("error");
+    setProjectsState("error");
   }
 };
 
